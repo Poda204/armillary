@@ -68,8 +68,9 @@ describe("buildBlocks", () => {
     expect(planBlock.checklists?.[0].items).toHaveLength(4);
   });
 
-  it("cuts an over-long URL or single-word prompt to fit the heading and table of contents", () => {
-    const longUrlPrompt = `Look at https://example.com/${"a".repeat(90)}`;
+  it("cuts an over-long URL or single-word prompt to fit the heading and keeps the full word in the body", () => {
+    const longUrl = `https://example.com/${"a".repeat(90)}`;
+    const longUrlPrompt = `Look at ${longUrl}`;
     const singleWordPrompt = `token_${"x".repeat(114)}`;
     const messages = [
       { id: "m-1", session_id: "s-1", role: "user" as const, seq: 1, at: 1000, text: longUrlPrompt },
@@ -79,9 +80,9 @@ describe("buildBlocks", () => {
     const { blocks, toc } = buildBlocks(messages, []);
 
     expect(blocks[0].title).toBe(longUrlPrompt.slice(0, 80));
-    expect(blocks[0].bodyText).toBe(longUrlPrompt.slice(80));
+    expect(blocks[0].bodyText).toBe(longUrl);
     expect(blocks[1].title).toBe(singleWordPrompt.slice(0, 80));
-    expect(blocks[1].bodyText).toBe(singleWordPrompt.slice(80));
+    expect(blocks[1].bodyText).toBe(singleWordPrompt);
     expect(toc.map((entry) => entry.label)).toEqual([
       longUrlPrompt.slice(0, 80),
       singleWordPrompt.slice(0, 80),

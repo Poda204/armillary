@@ -120,10 +120,13 @@ function promptParts(message: Message): { title: string; bodyText: string } {
   const lines = message.text.split("\n");
   const firstIndex = lines.findIndex((line) => line.trim() !== "");
   const firstLine = (lines[firstIndex] ?? "").trim();
-  const title = truncate(plainText(firstLine));
-  // the heading shows the title; the body keeps whatever the heading did not cover
-  const coversLine = title.length >= plainText(firstLine).length;
-  const leftover = coversLine ? "" : plainText(firstLine).slice(title.length).trim();
+  const line = plainText(firstLine);
+  const title = truncate(line);
+  // the heading shows the title; the body keeps whatever the heading did not cover, from the cut word onward
+  const coversLine = title.length >= line.length;
+  const insideWord = !coversLine && line[title.length] !== " ";
+  const from = insideWord ? line.lastIndexOf(" ", title.length - 1) + 1 : title.length;
+  const leftover = coversLine ? "" : line.slice(from).trim();
   const rest = lines.slice(firstIndex + 1).join("\n").replace(/^\n+/, "");
   const bodyText = leftover ? `${leftover}\n\n${rest}`.trim() : rest;
   return { title, bodyText };
