@@ -82,8 +82,19 @@ function truncate(text: string, max = 80): string {
   let out = "";
   for (const word of words) {
     const candidate = out === "" ? word : `${out} ${word}`;
-    if (candidate.length > max) break;
-    out = candidate;
+    if (candidate.length <= max) {
+      out = candidate;
+      continue;
+    }
+    // Cut words that cannot fit even on their own (e.g. long URLs/tokens) instead of dropping them.
+    if (out === "" || word.length > max) {
+      const room = out === "" ? max : max - out.length - 1;
+      if (room > 0) {
+        const piece = word.slice(0, room);
+        out = out === "" ? piece : `${out} ${piece}`;
+      }
+    }
+    break;
   }
   return out.trim();
 }
