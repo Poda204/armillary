@@ -90,7 +90,8 @@ function truncate(text: string, max = 80): string {
     if (out === "" || word.length > max) {
       const room = out === "" ? max : max - out.length - 1;
       if (room > 0) {
-        const piece = word.slice(0, room);
+        // never end on half an emoji
+        const piece = word.slice(0, room).replace(/[\uD800-\uDBFF]$/, "");
         out = out === "" ? piece : `${out} ${piece}`;
       }
     }
@@ -120,7 +121,8 @@ function promptParts(message: Message): { title: string; bodyText: string } {
   const lines = message.text.split("\n");
   const firstIndex = lines.findIndex((line) => line.trim() !== "");
   const firstLine = (lines[firstIndex] ?? "").trim();
-  const line = plainText(firstLine);
+  // the same spacing as in the heading, so that positions in both match
+  const line = plainText(firstLine).replace(/\s+/g, " ").trim();
   const title = truncate(line);
   // the heading shows the title; the body keeps whatever the heading did not cover, from the cut word onward
   const coversLine = title.length >= line.length;

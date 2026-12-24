@@ -88,4 +88,17 @@ describe("buildBlocks", () => {
       singleWordPrompt.slice(0, 80),
     ]);
   });
+
+  it("cuts at the right place after tabs, double spaces and emoji", () => {
+    const heading = (text: string) => {
+      const { blocks } = buildBlocks([{ id: "m-1", session_id: "s-1", role: "user" as const, seq: 1, at: 1000, text }], []);
+      return [blocks[0].title, blocks[0].bodyText];
+    };
+    const long = "x".repeat(90);
+
+    expect(heading(`aa bb\t\t${long}`)).toEqual([`aa bb ${"x".repeat(74)}`, long]);
+    expect(heading("hello   world")).toEqual(["hello world", ""]);
+    const emoji = `${"a".repeat(71)}😀${"b".repeat(20)}`;
+    expect(heading(`Look at ${emoji}`)).toEqual([`Look at ${"a".repeat(71)}`, emoji]);
+  });
 });
